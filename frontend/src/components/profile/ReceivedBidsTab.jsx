@@ -137,7 +137,7 @@ export default function ReceivedBidsTab({
                     <div className="bid-card-details-grid">
                       <div className="bid-detail-item">
                         <span className="bid-detail-label">Bid Amount</span>
-                        <span className="bid-detail-value price">${bid.price}</span>
+                        <span className="bid-detail-value price">₹{bid.price}</span>
                       </div>
                       <div className="bid-detail-item">
                         <span className="bid-detail-label">Delivery</span>

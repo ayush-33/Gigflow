@@ -236,7 +236,7 @@ const reviewCount = gig.reviewCount || 0;
               <div className="meta-stat">
                 <span className="meta-icon">💰</span>
                 <span className="meta-label">Starting at</span>
-                <span className="meta-value price">${gig.price}</span>
+                <span className="meta-value price">₹{gig.price}</span>
               </div>
               <div className="meta-stat">
                 <span className="meta-icon">⏱️</span>

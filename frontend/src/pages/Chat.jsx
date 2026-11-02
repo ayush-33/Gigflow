@@ -60,7 +60,7 @@ function OfferBubble({ msg, isMine }) {
       <div className="offer-icon">💰</div>
       <div className="offer-content">
         <div className="offer-label">Price Offer</div>
-        <div className="offer-price">${msg.price}</div>
+        <div className="offer-price">₹{msg.price}</div>
         {msg.message && <div className="offer-note">{msg.message}</div>}
       </div>
 
@@ -171,7 +171,7 @@ function RoomItem({ room, active, onClick, currentUserId }) {
           </div>
           <div className={`room-last-msg ${room.unreadCount > 0 ? "unread-bold" : ""}`}>
             {room.lastMessage?.type === "offer"
-              ? `💰 Offer: $${room.lastMessage?.price}`
+              ? `💰 Offer: ₹${room.lastMessage?.price}`
               : room.lastMessage?.message || "No messages yet"}
           </div>
         </div>
@@ -629,7 +629,7 @@ export default function Chat() {
       gigId: activeRoom.gigId,
       receiverId: activeRoom.receiverId,
       type: "offer",
-      message: offerNote.trim() || `I can do this for $${offerPrice}`,
+      message: offerNote.trim() || `I can do this for ₹${offerPrice}`,
       price: Number(offerPrice),
     });
 

@@ -135,7 +135,7 @@ export default function GigCard({ gig, saved, onToggleSave, showDelivery = false
         <div className="gig-footer">
           <div className="gig-price-block">
             <span className="gig-price-label">Starting at</span>
-            <span className="gig-price">${gig.price}</span>
+            <span className="gig-price">₹{gig.price}</span>
           </div>
           <div className="gig-footer-right">
             {showDelivery && (

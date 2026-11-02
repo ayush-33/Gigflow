@@ -119,7 +119,7 @@ export default function MyGigsTab({
                   <div className="my-gig-card-meta-grid">
                     <div className="my-gig-card-meta-item">
                       <span className="my-gig-card-meta-label">Budget</span>
-                      <span className="my-gig-card-meta-val price">${gig.price}</span>
+                      <span className="my-gig-card-meta-val price">₹{gig.price}</span>
                     </div>
                     <div className="my-gig-card-meta-item">
                       <span className="my-gig-card-meta-label">Total Bids</span>

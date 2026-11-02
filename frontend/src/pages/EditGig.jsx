@@ -277,10 +277,10 @@ const { data } = await api.get(`/gigs/${id}`);
             <div className="form-row">
               <div className="form-group">
                 <label className="form-label">
-                  Price (USD) <span className="required">*</span>
+                  Price (INR) <span className="required">*</span>
                 </label>
                 <div className="input-with-prefix">
-                  <span className="input-prefix">$</span>
+                  <span className="input-prefix">₹</span>
                   <input
                     className="form-input"
                     type="number"

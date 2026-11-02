@@ -184,7 +184,7 @@ export default function DashboardTab({
               <div className="recent-item-row" key={gig._id} onClick={() => navigate(`/gig/${gig._id}`)}>
                 <div className="recent-item-info">
                   <span className="recent-item-title">{gig.title}</span>
-                  <span className="recent-item-price">${gig.price}</span>
+                  <span className="recent-item-price">₹{gig.price}</span>
                 </div>
                 <Badge status={gig.status === "assigned" ? "hired" : gig.status} />
               </div>
@@ -211,7 +211,7 @@ export default function DashboardTab({
               <div className="recent-item-row" key={bid._id} onClick={() => bid.gigId?._id && navigate(`/gig/${bid.gigId._id}`)}>
                 <div className="recent-item-info">
                   <span className="recent-item-title">{bid.gigId?.title || "—"}</span>
-                  <span className="recent-item-price">${bid.price}</span>
+                  <span className="recent-item-price">₹{bid.price}</span>
                 </div>
                 <Badge status={bid.status} />
               </div>

@@ -54,8 +54,8 @@ const REGEX_RULES = [
 
 const extractPrice = (text) => {
   if (!text) return null;
-  const match = text.match(/\$(\d+(?:\.\d+)?)/);
-  return match ? `$${match[1]}` : null;
+  const match = text.match(/(?:[\$₹]|(?:INR\s*))(\d+(?:\.\d+)?)/i);
+  return match ? `₹${match[1]}` : null;
 };
 
 const formatTime = (dateStr) => {

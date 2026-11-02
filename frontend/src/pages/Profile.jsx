@@ -175,7 +175,7 @@ function BidComparisonView({ bids, onAccept, onReject }) {
       <div className="bid-comparison-header">
         <span className="bch-title">⚖️ Bid Comparison</span>
         <span className="bch-sub">
-          {pending.length} bids · avg ${avgPrice} · lowest ${minPrice}
+          {pending.length} bids · avg ₹{avgPrice} · lowest ₹{minPrice}
         </span>
       </div>
       <div className="bid-comparison-grid">
@@ -188,11 +188,11 @@ function BidComparisonView({ bids, onAccept, onReject }) {
               <div className="best-value-tag">💰 Best Value</div>
             )}
             <div className="bcc-name">{bid.bidderId?.name || "Freelancer"}</div>
-            <div className="bcc-price">${bid.price}</div>
+            <div className="bcc-price">₹{bid.price}</div>
             <div className="bcc-diff">
               {bid.price === minPrice
                 ? "Lowest bid"
-                : `+$${bid.price - minPrice} vs lowest`}
+                : `+₹${bid.price - minPrice} vs lowest`}
             </div>
             <p className="bcc-message">{bid.message || "—"}</p>
             <div className="bcc-actions">
@@ -249,7 +249,7 @@ function SavedGigsTab() {
                   onClick={() => navigate(`/gig/${gig._id}`)}>
                   {gig.title}
                 </td>
-                <td className="td-price">${gig.price}</td>
+                <td className="td-price">₹{gig.price}</td>
                 <td><Badge status={gig.status === "assigned" ? "hired" : gig.status} /></td>
                 <td>
                   <button className="btn-action btn-delete" onClick={() => removeSaved(gig._id)}>
@@ -830,9 +830,9 @@ export default function Profile() {
         <Modal isOpen={!!counterBidId} onClose={() => setCounterBidId(null)} title="Make a Counter Offer">
           <form onSubmit={handleCounterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '12px' }}>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <label style={{ fontSize: '13px', fontWeight: '600' }}>Counter Price (USD)</label>
+              <label style={{ fontSize: '13px', fontWeight: '600' }}>Counter Price (INR)</label>
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                <span style={{ position: 'absolute', left: '12px', color: 'var(--text-muted)' }}>$</span>
+                <span style={{ position: 'absolute', left: '12px', color: 'var(--text-muted)' }}>₹</span>
                 <input
                   type="number"
                   style={{ padding: '10px 10px 10px 24px', width: '100%', borderRadius: '8px', border: '1px solid var(--border)', background: 'transparent', color: 'inherit' }}

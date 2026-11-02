@@ -71,7 +71,7 @@ function FilterPanel({ filters, onChange, onClear }) {
       </div>
 
       <div className="filter-section">
-        <div className="filter-section-title">Price Range (USD)</div>
+        <div className="filter-section-title">Price Range (INR)</div>
         <div className="price-inputs">
           <input
             className="price-input"

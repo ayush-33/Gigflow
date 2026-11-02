@@ -58,7 +58,7 @@ export default function PlaceBid() {
   const validate = () => {
     const errs = {};
     if (!price || isNaN(price) || Number(price) < 1)
-      errs.price = "Please enter a valid bid amount (minimum $1).";
+      errs.price = "Please enter a valid bid amount (minimum ₹1).";
     if (!message.trim() || message.trim().length < 10)
       errs.message = "Your proposal must be at least 10 characters.";
     if (message.trim().length > 1500)
@@ -98,7 +98,7 @@ export default function PlaceBid() {
       return { type: "ok", text: `✓ ${pct}% below client's budget — competitive!` };
     }
     if (n === gig.price) return { type: "exact", text: "Matches client's budget exactly" };
-    return { type: "warn", text: `$${n - gig.price} above client's budget` };
+    return { type: "warn", text: `₹${n - gig.price} above client's budget` };
   };
 
   const budgetHint = getBudgetHint();
@@ -119,7 +119,7 @@ export default function PlaceBid() {
             <div className="bid-gig-context">
               <span className="bgc-label">Bidding on</span>
               <span className="bgc-title">{gig.title}</span>
-              <span className="bgc-price">Budget: ${gig.price}</span>
+              <span className="bgc-price">Budget: ₹{gig.price}</span>
             </div>
           )}
 
@@ -144,7 +144,7 @@ export default function PlaceBid() {
                 Your bid price <span className="bid-required">*</span>
               </label>
               <div className="bid-price-wrap">
-                <span className="bid-price-symbol">$</span>
+                <span className="bid-price-symbol">₹</span>
                 <input
                   id="price"
                   className={`bid-input bid-input--price${errors.price ? " bid-input--error" : ""}`}

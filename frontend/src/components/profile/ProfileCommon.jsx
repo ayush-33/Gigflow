@@ -69,7 +69,7 @@ export function BidComparisonView({ bids, onAccept, onReject }) {
       <div className="bid-comparison-header">
         <span className="bch-title">⚖️ Bid Comparison</span>
         <span className="bch-sub">
-          {pending.length} bids · avg ${avgPrice} · lowest ${minPrice}
+          {pending.length} bids · avg ₹{avgPrice} · lowest ₹{minPrice}
         </span>
       </div>
       <div className="bid-comparison-grid">
@@ -82,11 +82,11 @@ export function BidComparisonView({ bids, onAccept, onReject }) {
               <div className="best-value-tag">💰 Best Value</div>
             )}
             <div className="bcc-name">{bid.bidderId?.name || "Freelancer"}</div>
-            <div className="bcc-price">${bid.price}</div>
+            <div className="bcc-price">₹{bid.price}</div>
             <div className="bcc-diff">
               {bid.price === minPrice
                 ? "Lowest bid"
-                : `+$${bid.price - minPrice} vs lowest`}
+                : `+₹${bid.price - minPrice} vs lowest`}
             </div>
             <p className="bcc-message">{bid.message || "—"}</p>
             <div className="bcc-actions">

@@ -491,10 +491,10 @@ export default function BecomeSeller() {
                 <div className="form-row">
                   <div className="form-group">
                     <label className="form-label" htmlFor="price">
-                      Price (USD) <span className="required">*</span>
+                      Price (INR) <span className="required">*</span>
                     </label>
                     <div className="input-with-prefix">
-                      <span className="input-prefix">$</span>
+                      <span className="input-prefix">₹</span>
                       <input
                         id="price"
                         className={`form-input${errors.price ? " input-error" : ""}`}

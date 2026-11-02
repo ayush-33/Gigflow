@@ -84,7 +84,7 @@ export default function Checkout() {
         <div className="checkout-success-card">
           <div className="success-icon">✅</div>
           <h1>Order Placed!</h1>
-          <p>Your payment of <strong>${total}</strong> has been processed.</p>
+          <p>Your payment of <strong>₹{total}</strong> has been processed.</p>
           <p className="success-sub">
             The freelancer has been notified and will begin work shortly.
           </p>
@@ -205,7 +205,7 @@ export default function Checkout() {
               {loading ? (
                 <><span className="pay-spinner" /> Processing…</>
               ) : (
-                `Pay $${total} →`
+                `Pay ₹${total} →`
               )}
             </button>
             {payError && <div className="pay-error" style={{color: 'red', marginTop: '10px'}}>{payError}</div>}
@@ -235,15 +235,15 @@ export default function Checkout() {
             <div className="summary-lines">
               <div className="summary-line">
                 <span>Service fee</span>
-                <span>${subtotal}</span>
+                <span>₹{subtotal}</span>
               </div>
               <div className="summary-line">
                 <span>Platform fee (10%)</span>
-                <span>${platform}</span>
+                <span>₹{platform}</span>
               </div>
               <div className="summary-line total">
                 <span>Total</span>
-                <span>${total}</span>
+                <span>₹{total}</span>
               </div>
             </div>
 

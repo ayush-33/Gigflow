@@ -349,8 +349,13 @@
 }
 
 .bid-price-wrap:focus-within {
-  border-color: var(--bid-border);
-  box-shadow: none;
+  border-color: var(--bid-accent-2);
+  box-shadow: 0 0 0 3px rgba(91, 140, 255, 0.18);
+}
+
+.bid-price-wrap:has(.bid-input--error) {
+  border-color: var(--bid-danger) !important;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.18) !important;
 }
 
 .bid-price-symbol {
@@ -361,13 +366,23 @@
 }
 
 .bid-input--price {
+  flex: 1;
+  min-width: 0;
   width: 100%;
-  border: none;
+  border: none !important;
   background: transparent;
-  outline: none;
+  outline: none !important;
+  box-shadow: none !important;
   padding: 15px 16px 15px 8px;
   font-size: 16px;
   color: var(--bid-text);
+}
+
+.bid-input--price:focus,
+.bid-input--price:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
 }
 
 .bid-input--price::placeholder {
@@ -387,6 +402,12 @@
 
 .bid-input--error {
   border-color: var(--bid-danger) !important;
+}
+
+.bid-input--price.bid-input--error {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 /* ---------------------------------------------------------
@@ -879,9 +900,4 @@
   .bid-card-inner {
     padding: 42px 48px 46px;
   }
-}
-
-.bid-input--price:focus {
-  outline: none;
-  box-shadow: none;
 }
