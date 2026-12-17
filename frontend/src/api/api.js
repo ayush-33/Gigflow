@@ -1,11 +1,10 @@
 import axios from "axios";
 import { getAccessToken, setAccessToken, clearAccessToken } from "../utils/auth";
 import { connectSocket } from "../utils/socket";
-
-const BACKEND_URL = "http://localhost:5001";
+import { API_BASE_URL } from "../utils/backendUrl";
 
 const api = axios.create({
-  baseURL: `${BACKEND_URL}/api`,
+  baseURL: API_BASE_URL,
   withCredentials: true,
 });
 
@@ -65,7 +64,7 @@ api.interceptors.response.use(
 
     try {
       const { data } = await axios.post(
-        `${BACKEND_URL}/api/auth/refresh`,
+        `${API_BASE_URL}/auth/refresh`,
         {},
         { withCredentials: true }
       );

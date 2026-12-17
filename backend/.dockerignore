@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Environment files (preserve .env.example template)
+.env
+.env.*
+!.env.example
+
+# Git, logs, tests & IDE files
+.git/
+.gitignore
+tests/
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+.DS_Store

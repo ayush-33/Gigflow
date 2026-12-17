@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../api/api";
 import toast from "react-hot-toast";
+import { resolveImageUrl } from "../utils/backendUrl";
 import "../styles/GigForm.css";
 
 const CATEGORIES = [
@@ -81,13 +82,7 @@ const { data } = await api.get(`/gigs/${id}`);
           tags:         Array.isArray(data.tags) ? data.tags : [],
         });
         if (data.image) {
-          setPreview(
-            data.image.startsWith("http://") || data.image.startsWith("https://")
-              ? data.image
-              : data.image.startsWith("/uploads/")
-                ? `http://localhost:5001${data.image}`
-                : `http://localhost:5001/uploads/${data.image}`
-          );
+          setPreview(resolveImageUrl(data.image));
         }
       } catch {
         showToast("Failed to load gig data.", "error");

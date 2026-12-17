@@ -36,8 +36,15 @@ import aiRoutes from "./routes/aiRoutes.js";
 const app = express();
 const httpServer = createServer(app);
 
+const defaultCorsOrigins = ["http://localhost:5173", "http://localhost:5174"];
+const corsOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()).filter(Boolean)
+  : defaultCorsOrigins;
+
+app.set("trust proxy", 1);
+
 export const io = new Server(httpServer, {
-  cors: { origin: ["http://localhost:5173", "http://localhost:5174"], credentials: true }
+  cors: { origin: corsOrigins, credentials: true }
 });
 
 /* ─────────────────────────
@@ -363,10 +370,19 @@ io.on("connection", (socket) => {
 /* ─────────────────────────
    🌐 MIDDLEWARE
 ───────────────────────── */
-app.use(cors({ origin: ["http://localhost:5173", "http://localhost:5174"], credentials: true }));
+app.use(cors({ origin: corsOrigins, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+let isShuttingDown = false;
+app.use((req, res, next) => {
+  if (isShuttingDown) {
+    res.setHeader("Connection", "close");
+    return res.status(503).json({ message: "Server is shutting down" });
+  }
+  next();
+});
 
 /* ─────────────────────────
    🛣 ROUTES
@@ -385,21 +401,77 @@ app.use("/api/ai", aiRoutes);
 
 app.get("/", (req, res) => res.send("GigFlow Backend Running"));
 
-/* ─────────────────────────
-   🗄 DATABASE
-───────────────────────── */
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB connected");
-  })
-  .catch(err => {
-    console.error(err);
-    process.exit(1);
+app.get(["/health", "/api/health"], (req, res) => {
+  const isDbConnected = mongoose.connection.readyState === 1;
+  if (!isDbConnected) {
+    return res.status(503).json({
+      status: "error",
+      db: "disconnected",
+      readyState: mongoose.connection.readyState,
+    });
+  }
+  return res.status(200).json({
+    status: "ok",
+    db: "connected",
+    uptime: Math.floor(process.uptime()),
   });
+});
+
+/* ─────────────────────────
+   🗄 DATABASE & STARTUP
+───────────────────────── */
+const PORT = process.env.PORT || 5000;
+
+const gracefulShutdown = async (signal) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
+  console.log(`${signal} received. Starting graceful shutdown...`);
+
+  const forceExitTimer = setTimeout(() => {
+    console.error("Graceful shutdown timed out. Forcing exit.");
+    process.exit(1);
+  }, 10000);
+  forceExitTimer.unref();
+
+  try {
+    // io.close() closes Socket.IO connections and closes the attached httpServer
+    await io.close();
+    if (httpServer.listening) {
+      await new Promise((resolve) => httpServer.close(resolve));
+    }
+    console.log("HTTP and Socket.IO servers closed.");
+
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.connection.close();
+      console.log("MongoDB connection closed.");
+    }
+
+    clearTimeout(forceExitTimer);
+    process.exit(0);
+  } catch (err) {
+    console.error("Error during graceful shutdown:", err);
+    clearTimeout(forceExitTimer);
+    process.exit(1);
+  }
+};
+
+const startServer = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("MongoDB connected");
+
+    httpServer.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (err) {
+    console.error("Failed to connect to MongoDB:", err);
+    process.exit(1);
+  }
+};
 
 if (process.env.NODE_ENV !== "test") {
-  const PORT = process.env.PORT || 5000;
-  httpServer.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+  process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+  process.on("SIGINT", () => gracefulShutdown("SIGINT"));
+  startServer();
 }

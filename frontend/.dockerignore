@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build outputs & caches
+dist/
+build/
+.vite/
+
+# Environment files (preserve .env.example template)
+.env
+.env.*
+!.env.example
+
+# Git, logs & IDE files
+.git/
+.gitignore
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+.DS_Store

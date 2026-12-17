@@ -1,37 +1,8 @@
 import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import StarRating from "./StarRating";
-import api from "../api/api";
+import { resolveImageUrl } from "../utils/backendUrl";
 import "../styles/GigCard.css";
-
-// Helper to resolve backend image paths
-function buildImageUrl(image) {
-  if (!image) return null;
-
-  if (image.startsWith('http://') || image.startsWith('https://')) {
-    return image;
-  }
-
-  const backendUrl = api.defaults.baseURL
-    ? api.defaults.baseURL.replace("/api", "")
-    : "http://localhost:5001";
-
-  if (image.includes('\\')) {
-    const filename = image.split('\\').pop();
-    return `${backendUrl}/uploads/${filename}`;
-  }
-
-  if (image.includes('/uploads/')) {
-    const filename = image.split('/uploads/').pop();
-    return `${backendUrl}/uploads/${filename}`;
-  }
-
-  if (image.startsWith('uploads/')) {
-    return `${backendUrl}/${image}`;
-  }
-
-  return `${backendUrl}/uploads/${image}`;
-}
 
 export default function GigCard({ gig, saved, onToggleSave, showDelivery = false }) {
   const navigate = useNavigate();
@@ -52,7 +23,7 @@ export default function GigCard({ gig, saved, onToggleSave, showDelivery = false
   const reviewCount = gig.reviewCount ?? 0;
   const delivery = gig.deliveryTime ?? 1;
 
-  const imageUrl = buildImageUrl(gig.image);
+  const imageUrl = resolveImageUrl(gig.image);
   const isAssigned = ["assigned", "hired", "in_progress", "submitted", "completed"].includes(gig.status);
 
   const initials = useMemo(() => {

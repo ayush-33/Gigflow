@@ -1,5 +1,6 @@
 import { io } from "socket.io-client";
 import { getAccessToken } from "./auth";
+import { SOCKET_URL } from "./backendUrl";
 
 let socket = null;
 const socketListeners = new Set();
@@ -34,8 +35,10 @@ export const connectSocket = () => {
     socket = null;
   }
 
-  socket = io("http://localhost:5001", {
+  socket = io(SOCKET_URL || undefined, {
+    path: "/socket.io",
     auth: { token },
+    withCredentials: true,
     reconnectionAttempts: 5,
     reconnectionDelay: 2000,
   });
@@ -54,4 +57,4 @@ export const disconnectSocket = () => {
   notifySocketListeners(null);
 };
 
-export const getSocket = () => socket;
+export const getSocket = () => socket;

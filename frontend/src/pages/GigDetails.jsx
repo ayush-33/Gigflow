@@ -7,6 +7,7 @@ import ConfirmModal from "../components/ConfirmModal";
 import StarRating from "../components/StarRating";
 import Modal from "../components/Modal";
 import toast from "react-hot-toast";
+import { resolveImageUrl } from "../utils/backendUrl";
 
 import "../styles/GigDetails.css";
 
@@ -127,13 +128,7 @@ export default function GigDetails() {
 const reviewCount = gig.reviewCount || 0;
 
   // Image path: support Cloudinary absolute URLs as well as legacy local uploads
-  const imageUrl = gig.image
-    ? gig.image.startsWith("http://") || gig.image.startsWith("https://")
-      ? gig.image
-      : gig.image.startsWith("/uploads/")
-        ? `http://localhost:5001${gig.image}`         // legacy: already has /uploads/
-        : `http://localhost:5001/uploads/${gig.image}` // legacy: just filename
-    : null;
+  const imageUrl = resolveImageUrl(gig.image);
 
   // ✅ FIX: isAssigned is now visible to ALL visitors (not just owner)
   const isAssigned = ["assigned", "hired", "in_progress", "submitted", "completed"].includes(gig.status);

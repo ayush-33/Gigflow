@@ -18,11 +18,17 @@ const generateRefreshToken = (userId) =>
     { expiresIn: "7d" }
   );
 
+const isCookieSecure = () => {
+  if (process.env.COOKIE_SECURE === "true") return true;
+  if (process.env.COOKIE_SECURE === "false") return false;
+  return process.env.NODE_ENV === "production";
+};
+
 // Sends refresh token as a secure httpOnly cookie
 const setRefreshCookie = (res, token) => {
   res.cookie("refreshToken", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isCookieSecure(),
     sameSite: "lax",   // ✅ FIXED
     maxAge: 7 * 24 * 60 * 60 * 1000
   });
@@ -151,7 +157,7 @@ export const logout = async (req, res) => {
     // Clear the cookie from browser
     res.clearCookie("refreshToken", {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isCookieSecure(),
       sameSite: "lax"
     });
 
