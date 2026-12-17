@@ -4,6 +4,32 @@ dotenv.config();
 import { callGemini, GeminiError } from "./geminiClient.js";
 export { GeminiError };
 
+const DEFAULT_PRIMARY_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_FALLBACK_MODELS = [
+  "gemini-3.1-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-3.6-flash"
+];
+
+/**
+ * Resolves primary and fallback Gemini models consistently across AI features.
+ */
+export const getModelConfig = (primaryOverride) => {
+  const model =
+    (typeof primaryOverride === "string" && primaryOverride.trim()) ||
+    process.env.GEMINI_MODEL?.trim() ||
+    DEFAULT_PRIMARY_MODEL;
+
+  const configuredFallbacks = process.env.GEMINI_FALLBACK_MODELS
+    ? process.env.GEMINI_FALLBACK_MODELS.split(",")
+        .map((m) => m.trim())
+        .filter(Boolean)
+    : DEFAULT_FALLBACK_MODELS;
+
+  const fallbackModels = configuredFallbacks.filter((m) => m !== model);
+  return { model, fallbackModels };
+};
+
 /**
  * Generates a professional freelance gig description based on user inputs.
  *
@@ -30,7 +56,7 @@ export const generateDescription = async ({
     );
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+  const { model, fallbackModels } = getModelConfig();
 
   const systemInstruction = `
 You are an AI description writer for a freelance marketplace.
@@ -259,19 +285,18 @@ Remember:
     },
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 1500,
-      thinkingConfig: {
-        thinkingLevel: "low"
-      }
-
+      maxOutputTokens: 1500
     }
   };
 
   const data = await callGemini({
     apiKey,
     model,
+    fallbackModels,
     payload,
-    feature: "description"
+    feature: "description",
+    maxRetries: 0,
+    timeoutMs: 15000
   });
 
   const candidate = data.candidates?.[0];
@@ -372,7 +397,7 @@ export const generateSuggestedSkills = async ({
     );
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+  const { model, fallbackModels } = getModelConfig();
 
   const systemInstruction = `You are an AI skill recommendation assistant for a freelance marketplace.
 
@@ -433,8 +458,11 @@ Example:
   const data = await callGemini({
     apiKey,
     model,
+    fallbackModels,
     payload,
-    feature: "skills"
+    feature: "skills",
+    maxRetries: 0,
+    timeoutMs: 15000
   });
 
   const generatedText =
@@ -589,10 +617,9 @@ export const generateProposal = async ({
     );
   }
 
-  const model =
-    process.env.GEMINI_PROPOSAL_MODEL ||
-    process.env.GEMINI_MODEL ||
-    "gemini-3.5-flash";
+  const { model, fallbackModels } = getModelConfig(
+    process.env.GEMINI_PROPOSAL_MODEL
+  );
 
   const hasRelevantExperience =
     Array.isArray(completedProjects) &&
@@ -815,18 +842,18 @@ Return ONLY the proposal text.
 
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 1500,
-      thinkingConfig: {
-        thinkingLevel: "low"
-      }
+      maxOutputTokens: 1500
     }
   };
 
   const data = await callGemini({
     apiKey,
     model,
+    fallbackModels,
     payload,
-    feature: "proposal"
+    feature: "proposal",
+    maxRetries: 0,
+    timeoutMs: 15000
   });
 
   const finishReason = data.candidates?.[0]?.finishReason;

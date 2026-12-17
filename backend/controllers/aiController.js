@@ -10,7 +10,13 @@ import User from "../models/user.js";
 import Bid from "../models/bid.js";
 
 const handleAiError = (res, error, feature, defaultUnavailableMsg) => {
-  console.error(`[AI Controller] ${feature} error:`, error.message);
+  const upstreamDetail =
+    error instanceof GeminiError && error.originalMessage
+      ? ` | upstream=${error.originalMessage.slice(0, 400)}`
+      : "";
+  console.error(
+    `[AI Controller] ${feature} error: code=${error.code || "UNKNOWN"} status=${error.status || 500} attempts=${error.attempts || 1} message=${error.message}${upstreamDetail}`
+  );
 
   if (error instanceof GeminiError) {
     // 429 - Gemini rate limit

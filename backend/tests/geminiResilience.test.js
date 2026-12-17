@@ -344,5 +344,92 @@ describe("Gemini Resilience & Retry Layer Unit Tests", () => {
         await close();
       }
     });
+
+    it("TEST 9: 429 Immediate Cross-Model Fallback - fails over without same-model retry", async () => {
+      const requestedModels = [];
+      const { baseUrl, close } = await createMockServer((req, res) => {
+        const match = req.url.match(/\/models\/([^:]+):generateContent/);
+        const requestedModel = match ? match[1] : "";
+        requestedModels.push(requestedModel);
+
+        if (requestedModel === "gemini-3.5-flash-lite") {
+          res.writeHead(429, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: { status: "RESOURCE_EXHAUSTED", message: "Quota exceeded" } }));
+          return;
+        }
+
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Fallback success" }] } }] }));
+      });
+
+      try {
+        const result = await callGemini({
+          apiKey: "test-api-key",
+          model: "gemini-3.5-flash-lite",
+          fallbackModels: ["gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"],
+          payload: { prompt: "hello" },
+          feature: "test-fallback-429",
+          maxRetries: 2,
+          baseUrl
+        });
+
+        assert.deepEqual(requestedModels, ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]);
+        assert.equal(result.candidates[0].content.parts[0].text, "Fallback success");
+      } finally {
+        await close();
+      }
+    });
+
+    it("TEST 10: 503 + 404 Cross-Model Fallback - walks fallback chain and reports accurate attempts on failure", async () => {
+      const requestedModels = [];
+      const { baseUrl, close } = await createMockServer((req, res) => {
+        const match = req.url.match(/\/models\/([^:]+):generateContent/);
+        const requestedModel = match ? match[1] : "";
+        requestedModels.push(requestedModel);
+
+        if (requestedModel === "gemini-3.5-flash-lite") {
+          res.writeHead(503, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: { status: "UNAVAILABLE", message: "Overloaded" } }));
+        } else if (requestedModel === "gemini-3.1-flash-lite") {
+          res.writeHead(404, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: { status: "NOT_FOUND", message: "Model not found" } }));
+        } else {
+          res.writeHead(429, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: { status: "RESOURCE_EXHAUSTED", message: "Rate limited" } }));
+        }
+      });
+
+      try {
+        await assert.rejects(
+          async () => {
+            await callGemini({
+              apiKey: "test-api-key",
+              model: "gemini-3.5-flash-lite",
+              fallbackModels: ["gemini-3.1-flash-lite", "gemini-3.8-flash"],
+              payload: { prompt: "hello" },
+              feature: "test-fallback-exhausted",
+              maxRetries: 0,
+              baseUrl
+            });
+          },
+          (err) => {
+            assert.ok(err instanceof GeminiError);
+            assert.equal(err.status, 429);
+            assert.equal(err.code, "AI_RATE_LIMITED");
+            assert.equal(err.attempts, 3);
+            assert.ok(err.originalMessage.includes("Rate limited"));
+            return true;
+          }
+        );
+
+        assert.deepEqual(requestedModels, [
+          "gemini-3.5-flash-lite",
+          "gemini-3.1-flash-lite",
+          "gemini-3.8-flash"
+        ]);
+      } finally {
+        await close();
+      }
+    });
   });
 });

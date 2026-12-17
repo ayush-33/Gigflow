@@ -252,5 +252,72 @@ describe("AI Service & Features Integration Tests", () => {
         /GEMINI_PROPOSAL_API_KEY/
       );
     });
+
+    it("generateDescription and generateProposal omit thinkingConfig and use configured fallback chain", async () => {
+      delete process.env.GEMINI_MODEL;
+      delete process.env.GEMINI_PROPOSAL_MODEL;
+      delete process.env.GEMINI_FALLBACK_MODELS;
+
+      const originalFetch = globalThis.fetch;
+      const calls = [];
+
+      globalThis.fetch = async (url, init) => {
+        const u = new URL(url);
+        const match = u.pathname.match(/\/models\/([^:]+):generateContent/);
+        const model = match ? match[1] : "";
+        const body = JSON.parse(init.body);
+        calls.push({ model, generationConfig: body.generationConfig });
+
+        if (model === "gemini-3.5-flash-lite") {
+          return {
+            ok: false,
+            status: 429,
+            headers: new Headers(),
+            text: async () => JSON.stringify({ error: { status: "RESOURCE_EXHAUSTED", message: "Quota" } })
+          };
+        }
+
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            candidates: [{
+              finishReason: "STOP",
+              content: {
+                parts: [{
+                  text: "Opening paragraph.\n\nWhat this service includes:\n• Item 1\n• Item 2\n• Item 3\n\nClosing paragraph."
+                }]
+              }
+            }]
+          })
+        };
+      };
+
+      try {
+        await generateDescription({
+          title: "Design SaaS Landing Page",
+          category: "seo",
+          tags: ["Figma"],
+          price: 100,
+          deliveryTime: 3
+        });
+
+        await generateProposal({
+          gig: { title: "Design SaaS Landing Page", category: "seo", description: "UI design", tags: ["Figma"] },
+          completedProjects: [],
+          freelancerName: "Alex"
+        });
+
+        assert.deepEqual(
+          calls.map((c) => c.model),
+          ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+        );
+        for (const c of calls) {
+          assert.equal(c.generationConfig.thinkingConfig, undefined);
+        }
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    });
   });
 });
