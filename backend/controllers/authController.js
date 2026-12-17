@@ -18,21 +18,20 @@ const generateRefreshToken = (userId) =>
     { expiresIn: "7d" }
   );
 
-const isCookieSecure = () => {
-  if (process.env.COOKIE_SECURE === "true") return true;
-  if (process.env.COOKIE_SECURE === "false") return false;
-  return process.env.NODE_ENV === "production";
-};
+const isProduction = () =>
+  process.env.COOKIE_SECURE === "true" ||
+  process.env.NODE_ENV === "production";
 
-// Sends refresh token as a secure httpOnly cookie
 const setRefreshCookie = (res, token) => {
+  const secure = isProduction();
   res.cookie("refreshToken", token, {
     httpOnly: true,
-    secure: isCookieSecure(),
-    sameSite: "lax",   // ✅ FIXED
+    secure,
+    sameSite: secure ? "none" : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000
   });
 };
+
 
 /* ---------- Register ---------- */
 // ✅ FIXED authController.js — register function
@@ -155,10 +154,12 @@ export const logout = async (req, res) => {
     }
 
     // Clear the cookie from browser
+    // Clear the cookie from browser
+    const secure = isProduction();
     res.clearCookie("refreshToken", {
       httpOnly: true,
-      secure: isCookieSecure(),
-      sameSite: "lax"
+      secure,
+      sameSite: secure ? "none" : "lax"
     });
 
     res.json({ message: "Logged out successfully" });
