@@ -261,7 +261,7 @@ Remember:
       temperature: 0.2,
       maxOutputTokens: 1500,
       thinkingConfig: {
-        thinkingLevel: "minimal"
+        thinkingLevel: "low"
       }
 
     }
@@ -817,7 +817,7 @@ Return ONLY the proposal text.
       temperature: 0.2,
       maxOutputTokens: 1500,
       thinkingConfig: {
-        thinkingLevel: "minimal"
+        thinkingLevel: "low"
       }
     }
   };
